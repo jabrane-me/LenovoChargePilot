@@ -1,0 +1,255 @@
+<Window x:Class="ChargePilot.App.WidgetWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:ChargePilot.App"
+        Title="ChargePilot widget"
+        Icon="/ChargePilot.App;component/Assets/ChargePilot.ico"
+        Width="346"
+        Height="192"
+        WindowStyle="None"
+        Background="{DynamicResource WindowBrush}"
+        Foreground="{DynamicResource TextBrush}"
+        ShowInTaskbar="False"
+        ResizeMode="NoResize"
+        Topmost="False"
+        WindowStartupLocation="Manual"
+        UseLayoutRounding="True"
+        SnapsToDevicePixels="True"
+        PreviewKeyDown="Window_PreviewKeyDown"
+        AutomationProperties.Name="ChargePilot compact desktop widget">
+    <WindowChrome.WindowChrome>
+        <WindowChrome CaptionHeight="0" ResizeBorderThickness="0" GlassFrameThickness="0" CornerRadius="0" />
+    </WindowChrome.WindowChrome>
+
+    <Border Background="{DynamicResource WindowBrush}"
+            BorderBrush="{DynamicResource BorderBrush}"
+            BorderThickness="1"
+            MouseLeftButtonDown="Surface_MouseLeftButtonDown"
+            MouseLeftButtonUp="Surface_MouseLeftButtonUp">
+        <Border.ContextMenu>
+            <ContextMenu>
+                <MenuItem Header="Open ChargePilot" Click="OpenPopup_Click" />
+                <MenuItem x:Name="PinMenuItem" Header="Pin above other windows" IsCheckable="True" Click="PinMenu_Click" />
+                <Separator />
+                <MenuItem Header="Hide compact widget" Click="Close_Click" />
+            </ContextMenu>
+        </Border.ContextMenu>
+
+        <Grid Margin="14,10,12,12">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="30" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+
+            <!-- Compact Header -->
+            <Grid Grid.Row="0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <Grid Width="20" Height="22" Margin="0,0,7,0">
+                        <Path Data="{StaticResource ShieldGeometry}" Fill="{DynamicResource AccentBrush}" Stretch="Uniform" />
+                        <Path Data="{StaticResource AppMarkGeometry}" Fill="#FFFFFF" Stretch="Uniform" Margin="5,5,5,4" />
+                    </Grid>
+                    <TextBlock Text="ChargePilot" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center" />
+                </StackPanel>
+
+                <ToggleButton x:Name="PinToggle"
+                              Grid.Column="1"
+                              Style="{StaticResource IconToggleButton}"
+                              Width="26"
+                              Height="26"
+                              Padding="5"
+                              Click="Pin_Click"
+                              ToolTip="Pin widget above other windows"
+                              AutomationProperties.Name="Pin widget"
+                              Margin="0,0,4,0">
+                    <Path Data="{StaticResource PinGeometry}" Stroke="{DynamicResource TextBrush}" StrokeThickness="1.35" Fill="Transparent" Stretch="Uniform" />
+                </ToggleButton>
+
+                <Button Grid.Column="2"
+                        Style="{StaticResource IconButton}"
+                        Width="26"
+                        Height="26"
+                        Padding="5"
+                        Click="Close_Click"
+                        ToolTip="Hide widget (Esc)"
+                        AutomationProperties.Name="Hide widget">
+                    <Path Data="{StaticResource CloseGeometry}" Stroke="{DynamicResource TextBrush}" StrokeThickness="1.4" Stretch="Uniform" />
+                </Button>
+            </Grid>
+
+            <!-- Body: Left semantic BatteryRing + Right 3 REAL data-bound labeled status rows -->
+            <Grid Grid.Row="1" Margin="0,6,0,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="126" />
+                    <ColumnDefinition Width="1" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+
+                <Grid Width="118" Height="118" HorizontalAlignment="Left" VerticalAlignment="Center">
+                    <local:BatteryRing Current="{Binding BatteryValue}"
+                                       StrokeThickness="8.5"
+                                       TrackBrush="{DynamicResource ProgressTrackBrush}"
+                                       AutomationProperties.Name="Battery percentage ring">
+                        <local:BatteryRing.Style>
+                            <Style TargetType="{x:Type local:BatteryRing}">
+                                <Setter Property="ProgressBrush" Value="{DynamicResource AccentBrush}" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding StateTone}" Value="Success"><Setter Property="ProgressBrush" Value="{DynamicResource SuccessBrush}" /></DataTrigger>
+                                    <DataTrigger Binding="{Binding StateTone}" Value="Rapid"><Setter Property="ProgressBrush" Value="{DynamicResource RapidBrush}" /></DataTrigger>
+                                    <DataTrigger Binding="{Binding StateTone}" Value="Warning"><Setter Property="ProgressBrush" Value="{DynamicResource WarningBrush}" /></DataTrigger>
+                                    <DataTrigger Binding="{Binding StateTone}" Value="Danger"><Setter Property="ProgressBrush" Value="{DynamicResource DangerBrush}" /></DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </local:BatteryRing.Style>
+                    </local:BatteryRing>
+
+                    <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                        <TextBlock Text="{Binding BatteryDisplay}"
+                                   FontSize="27"
+                                   FontWeight="Light"
+                                   TextAlignment="Center"
+                                   Typography.NumeralAlignment="Tabular" />
+                        <Path Data="{StaticResource BoltGeometry}"
+                              Width="12"
+                              Height="14"
+                              Stretch="Uniform"
+                              HorizontalAlignment="Center"
+                              Margin="0,3,0,0"
+                              Visibility="{Binding IsChargingOrBoosting, Converter={StaticResource BooleanToVisibilityConverter}}">
+                            <Path.Style>
+                                <Style TargetType="Path">
+                                    <Setter Property="Fill" Value="{DynamicResource AccentBrush}" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding StateTone}" Value="Rapid"><Setter Property="Fill" Value="{DynamicResource RapidBrush}" /></DataTrigger>
+                                        <DataTrigger Binding="{Binding StateTone}" Value="Warning"><Setter Property="Fill" Value="{DynamicResource WarningBrush}" /></DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Path.Style>
+                        </Path>
+                    </StackPanel>
+                </Grid>
+
+                <Border Grid.Column="1" Background="{DynamicResource DividerBrush}" Margin="0,6,0,6" />
+
+                <!-- 3 Real Data-Bound Labeled Status Rows (zero hardcoded stickers!) -->
+                <StackPanel Grid.Column="2" VerticalAlignment="Center" Margin="12,0,2,0">
+                    <!-- Row 1: Verified State & Guardian -->
+                    <Grid Margin="0,0,0,9" ToolTip="{Binding StateTitle}" AutomationProperties.Name="{Binding StateTitle}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="26" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Border Width="24" Height="24" CornerRadius="7" VerticalAlignment="Center">
+                            <Border.Style>
+                                <Style TargetType="Border">
+                                    <Setter Property="Background" Value="{DynamicResource SurfaceAltBrush}" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding StateTone}" Value="Success"><Setter Property="Background" Value="{DynamicResource SuccessSoftBrush}" /></DataTrigger>
+                                        <DataTrigger Binding="{Binding StateTone}" Value="Accent"><Setter Property="Background" Value="{DynamicResource AccentSoftBrush}" /></DataTrigger>
+                                        <DataTrigger Binding="{Binding StateTone}" Value="Rapid"><Setter Property="Background" Value="{DynamicResource RapidSoftBrush}" /></DataTrigger>
+                                        <DataTrigger Binding="{Binding StateTone}" Value="Warning"><Setter Property="Background" Value="{DynamicResource WarningSoftBrush}" /></DataTrigger>
+                                        <DataTrigger Binding="{Binding StateTone}" Value="Danger"><Setter Property="Background" Value="{DynamicResource DangerSoftBrush}" /></DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Border.Style>
+                            <Path Data="{Binding StateIcon, Converter={StaticResource StateIconKindToGeometryConverter}}" StrokeThickness="1.45" Fill="Transparent" Stretch="Uniform" Width="13" Height="13">
+                                <Path.Style>
+                                    <Style TargetType="Path">
+                                        <Setter Property="Stroke" Value="{DynamicResource MutedTextBrush}" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding StateTone}" Value="Success"><Setter Property="Stroke" Value="{DynamicResource SuccessBrush}" /></DataTrigger>
+                                            <DataTrigger Binding="{Binding StateTone}" Value="Accent"><Setter Property="Stroke" Value="{DynamicResource AccentBrush}" /></DataTrigger>
+                                            <DataTrigger Binding="{Binding StateTone}" Value="Rapid"><Setter Property="Stroke" Value="{DynamicResource RapidBrush}" /></DataTrigger>
+                                            <DataTrigger Binding="{Binding StateTone}" Value="Warning"><Setter Property="Stroke" Value="{DynamicResource WarningBrush}" /></DataTrigger>
+                                            <DataTrigger Binding="{Binding StateTone}" Value="Danger"><Setter Property="Stroke" Value="{DynamicResource DangerBrush}" /></DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Path.Style>
+                            </Path>
+                        </Border>
+                        <StackPanel Grid.Column="1" Margin="8,0,0,0" VerticalAlignment="Center">
+                            <TextBlock Text="{Binding StateTitle}" FontSize="11.5" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                            <TextBlock Text="{Binding GuardianRowLabel}" FontSize="10" Foreground="{DynamicResource MutedTextBrush}" TextTrimming="CharacterEllipsis" />
+                        </StackPanel>
+                    </Grid>
+
+                    <!-- Row 2: Verified Lenovo Mode -->
+                    <Grid Margin="0,0,0,9" ToolTip="{Binding ModeRowDetail}" AutomationProperties.Name="{Binding ModeRowLabel}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="26" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Border Width="24" Height="24" CornerRadius="7" VerticalAlignment="Center">
+                            <Border.Style>
+                                <Style TargetType="Border">
+                                    <Setter Property="Background" Value="{DynamicResource WarningSoftBrush}" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding ModeRowTone}" Value="Success"><Setter Property="Background" Value="{DynamicResource SuccessSoftBrush}" /></DataTrigger>
+                                        <DataTrigger Binding="{Binding ModeRowTone}" Value="Accent"><Setter Property="Background" Value="{DynamicResource AccentSoftBrush}" /></DataTrigger>
+                                        <DataTrigger Binding="{Binding ModeRowTone}" Value="Rapid"><Setter Property="Background" Value="{DynamicResource RapidSoftBrush}" /></DataTrigger>
+                                        <DataTrigger Binding="{Binding ModeRowTone}" Value="Danger"><Setter Property="Background" Value="{DynamicResource DangerSoftBrush}" /></DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Border.Style>
+                            <Path Data="{Binding VerifiedMode, Converter={StaticResource ModeToIconGeometryConverter}}" StrokeThickness="1.45" Fill="Transparent" Stretch="Uniform" Width="13" Height="13">
+                                <Path.Style>
+                                    <Style TargetType="Path">
+                                        <Setter Property="Stroke" Value="{DynamicResource WarningBrush}" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding ModeRowTone}" Value="Success"><Setter Property="Stroke" Value="{DynamicResource SuccessBrush}" /></DataTrigger>
+                                            <DataTrigger Binding="{Binding ModeRowTone}" Value="Accent"><Setter Property="Stroke" Value="{DynamicResource AccentBrush}" /></DataTrigger>
+                                            <DataTrigger Binding="{Binding ModeRowTone}" Value="Rapid"><Setter Property="Stroke" Value="{DynamicResource RapidBrush}" /></DataTrigger>
+                                            <DataTrigger Binding="{Binding ModeRowTone}" Value="Danger"><Setter Property="Stroke" Value="{DynamicResource DangerBrush}" /></DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Path.Style>
+                            </Path>
+                        </Border>
+                        <StackPanel Grid.Column="1" Margin="8,0,0,0" VerticalAlignment="Center">
+                            <TextBlock Text="{Binding ModeRowLabel}" FontSize="11.5" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                            <TextBlock Text="{Binding ModeRowDetail}" FontSize="10" Foreground="{DynamicResource MutedTextBrush}" TextTrimming="CharacterEllipsis" />
+                        </StackPanel>
+                    </Grid>
+
+                    <!-- Row 3: Power & Target -->
+                    <Grid ToolTip="{Binding TargetFooterText}" AutomationProperties.Name="{Binding PowerRowLabel}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="26" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Border Width="24" Height="24" CornerRadius="7" VerticalAlignment="Center">
+                            <Border.Style>
+                                <Style TargetType="Border">
+                                    <Setter Property="Background" Value="{DynamicResource SurfaceAltBrush}" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding PowerRowTone}" Value="Accent"><Setter Property="Background" Value="{DynamicResource AccentSoftBrush}" /></DataTrigger>
+                                        <DataTrigger Binding="{Binding PowerRowTone}" Value="Warning"><Setter Property="Background" Value="{DynamicResource WarningSoftBrush}" /></DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Border.Style>
+                            <Path Data="{Binding AcState, Converter={StaticResource AcStateToIconGeometryConverter}}" StrokeThickness="1.45" Fill="Transparent" Stretch="Uniform" Width="13" Height="13">
+                                <Path.Style>
+                                    <Style TargetType="Path">
+                                        <Setter Property="Stroke" Value="{DynamicResource MutedTextBrush}" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding PowerRowTone}" Value="Accent"><Setter Property="Stroke" Value="{DynamicResource AccentBrush}" /></DataTrigger>
+                                            <DataTrigger Binding="{Binding PowerRowTone}" Value="Warning"><Setter Property="Stroke" Value="{DynamicResource WarningBrush}" /></DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Path.Style>
+                            </Path>
+                        </Border>
+                        <StackPanel Grid.Column="1" Margin="8,0,0,0" VerticalAlignment="Center">
+                            <TextBlock Text="{Binding PowerRowLabel}" FontSize="11.5" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                            <TextBlock Text="{Binding TargetFooterText}" FontSize="10" Foreground="{DynamicResource MutedTextBrush}" TextTrimming="CharacterEllipsis" />
+                        </StackPanel>
+                    </Grid>
+                </StackPanel>
+            </Grid>
+        </Grid>
+    </Border>
+</Window>

@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <RootNamespace>ChargePilot.Lenovo</RootNamespace>
+    <AssemblyName>ChargePilot.Lenovo</AssemblyName>
+    <PlatformTarget>x64</PlatformTarget>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\ChargePilot.Core\ChargePilot.Core.csproj" />
+  </ItemGroup>
+</Project>

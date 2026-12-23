@@ -1,0 +1,813 @@
+<Window x:Class="ChargePilot.App.SettingsWindow"
+        x:Name="SettingsShell"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:ChargePilot.App"
+        Title="ChargePilot settings"
+        Icon="/ChargePilot.App;component/Assets/ChargePilot.ico"
+        Width="1120"
+        Height="820"
+        MinWidth="880"
+        MinHeight="620"
+        WindowStartupLocation="CenterScreen"
+        WindowStyle="None"
+        Background="{DynamicResource WindowBrush}"
+        Foreground="{DynamicResource TextBrush}"
+        ShowInTaskbar="True"
+        ResizeMode="CanResize"
+        UseLayoutRounding="True"
+        SnapsToDevicePixels="True"
+        PreviewKeyDown="Window_PreviewKeyDown"
+        AutomationProperties.Name="ChargePilot settings">
+    <WindowChrome.WindowChrome>
+        <WindowChrome CaptionHeight="0" ResizeBorderThickness="6" GlassFrameThickness="0" CornerRadius="0" />
+    </WindowChrome.WindowChrome>
+
+    <Window.Resources>
+        <Style x:Key="SettingsPanel" TargetType="Border" BasedOn="{StaticResource CardBorder}">
+            <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="12" />
+            <Setter Property="Padding" Value="22,18" />
+        </Style>
+
+        <Style x:Key="WindowControl" TargetType="Button" BasedOn="{StaticResource TextButton}">
+            <Setter Property="Width" Value="40" />
+            <Setter Property="Height" Value="32" />
+            <Setter Property="Padding" Value="9" />
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+        </Style>
+
+        <Style x:Key="SettingsNavButton" TargetType="Button" BasedOn="{StaticResource TextButton}">
+            <Setter Property="HorizontalContentAlignment" Value="Left" />
+            <Setter Property="Foreground" Value="{DynamicResource MutedTextBrush}" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="Padding" Value="12,10" />
+            <Setter Property="Margin" Value="0,2,0,2" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type Button}">
+                        <Border x:Name="Chrome"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="Transparent"
+                                BorderThickness="0"
+                                CornerRadius="8"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Chrome" Property="Background" Value="{DynamicResource SurfaceHoverBrush}" />
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="Chrome" Property="BorderBrush" Value="{DynamicResource FocusBrush}" />
+                                <Setter TargetName="Chrome" Property="BorderThickness" Value="2" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="SelectedSettingsNavButton" TargetType="Button" BasedOn="{StaticResource SettingsNavButton}">
+            <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
+            <Setter Property="Background" Value="{DynamicResource AccentSoftBrush}" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+
+        <Style x:Key="SettingsFieldLabel" TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
+            <Setter Property="FontSize" Value="12.5" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+
+        <Style x:Key="SettingsHelper" TargetType="TextBlock" BasedOn="{StaticResource SupportText}">
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="Margin" Value="0,4,0,0" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+        </Style>
+
+        <Style x:Key="SettingsSectionTitle" TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
+            <Setter Property="FontSize" Value="15" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+    </Window.Resources>
+
+    <Border Background="{DynamicResource WindowBrush}"
+            BorderBrush="{DynamicResource BorderBrush}"
+            BorderThickness="1">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <Grid Grid.Row="0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="228" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+
+                <!-- Left Navigation Sidebar (exact 6-section order matching right scroll document!) -->
+                <Border Grid.Column="0"
+                        Background="{DynamicResource SurfaceAltBrush}"
+                        BorderBrush="{DynamicResource DividerBrush}"
+                        BorderThickness="0,0,1,0"
+                        Padding="18,22,18,18">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+
+                        <StackPanel Orientation="Horizontal" MouseLeftButtonDown="Header_MouseLeftButtonDown">
+                            <Grid Width="34" Height="36" Margin="0,0,10,0">
+                                <Path Data="{StaticResource ShieldGeometry}" Fill="{DynamicResource AccentBrush}" Stretch="Uniform" />
+                                <Path Data="{StaticResource AppMarkGeometry}" Fill="#FFFFFF" Stretch="Uniform" Margin="8,8,8,7" />
+                            </Grid>
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock Text="ChargePilot" FontSize="18" FontWeight="SemiBold" />
+                                <TextBlock Text="Battery Guardian" FontSize="11" Foreground="{DynamicResource MutedTextBrush}" Margin="0,1,0,0" />
+                            </StackPanel>
+                        </StackPanel>
+
+                        <StackPanel Grid.Row="1" Margin="0,30,0,0">
+                            <Button x:Name="GeneralNavButton" Style="{StaticResource SelectedSettingsNavButton}" Click="Navigate_Click" Tag="GeneralSection" AutomationProperties.Name="General">
+                                <StackPanel Orientation="Horizontal">
+                                    <Path Data="{StaticResource ShieldGeometry}" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.4" Stretch="Uniform" Width="17" Height="17" Margin="0,0,12,0" />
+                                    <TextBlock Text="General" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
+                                </StackPanel>
+                            </Button>
+                            <Button x:Name="ChargePlanNavButton" Style="{StaticResource SettingsNavButton}" Click="Navigate_Click" Tag="ChargePlanSection" AutomationProperties.Name="Charge plan">
+                                <StackPanel Orientation="Horizontal">
+                                    <Path Data="{StaticResource RailGeometry}" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.4" Stretch="Uniform" Width="17" Height="17" Margin="0,0,12,0" />
+                                    <TextBlock Text="Charge plan" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
+                                </StackPanel>
+                            </Button>
+                            <Button x:Name="NotificationsNavButton" Style="{StaticResource SettingsNavButton}" Click="Navigate_Click" Tag="NotificationsSection" AutomationProperties.Name="Notifications and alerts">
+                                <StackPanel Orientation="Horizontal">
+                                    <Path Data="{StaticResource BellGeometry}" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.4" Stretch="Uniform" Width="17" Height="17" Margin="0,0,12,0" />
+                                    <TextBlock Text="Notifications &amp; alerts" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
+                                </StackPanel>
+                            </Button>
+                            <Button x:Name="AppearanceNavButton" Style="{StaticResource SettingsNavButton}" Click="Navigate_Click" Tag="AppearanceSection" AutomationProperties.Name="Appearance">
+                                <StackPanel Orientation="Horizontal">
+                                    <Path Data="{StaticResource SunGeometry}" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.4" Stretch="Uniform" Width="17" Height="17" Margin="0,0,12,0" />
+                                    <TextBlock Text="Appearance" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
+                                </StackPanel>
+                            </Button>
+                            <Button x:Name="AdvancedNavButton" Style="{StaticResource SettingsNavButton}" Click="Navigate_Click" Tag="AdvancedSection" AutomationProperties.Name="Advanced">
+                                <StackPanel Orientation="Horizontal">
+                                    <Path Data="{StaticResource GearGeometry}" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.4" Stretch="Uniform" Width="17" Height="17" Margin="0,0,12,0" />
+                                    <TextBlock Text="Advanced" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
+                                </StackPanel>
+                            </Button>
+                            <Button x:Name="AboutNavButton" Style="{StaticResource SettingsNavButton}" Click="Navigate_Click" Tag="AboutSection" AutomationProperties.Name="About">
+                                <StackPanel Orientation="Horizontal">
+                                    <Path Data="{StaticResource InfoGeometry}" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.4" Stretch="Uniform" Width="17" Height="17" Margin="0,0,12,0" />
+                                    <TextBlock Text="About" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
+                                </StackPanel>
+                            </Button>
+                        </StackPanel>
+
+                        <!-- Sidebar Guardian Status Badge (truthful color + wrapping — zero text clipping!) -->
+                        <StackPanel Grid.Row="2">
+                            <Border Height="1" Background="{DynamicResource DividerBrush}" Margin="0,0,0,14" />
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <Path StrokeThickness="1.45" Fill="Transparent" Stretch="Uniform" Width="22" Height="22" Margin="0,2,10,0" VerticalAlignment="Top">
+                                    <Path.Style>
+                                        <Style TargetType="Path">
+                                            <Setter Property="Data" Value="{StaticResource PauseGeometry}" />
+                                            <Setter Property="Stroke" Value="{DynamicResource WarningBrush}" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding GuardianTone}" Value="Success">
+                                                    <Setter Property="Data" Value="{StaticResource StateMarkGeometry}" />
+                                                    <Setter Property="Stroke" Value="{DynamicResource SuccessBrush}" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Path.Style>
+                                </Path>
+                                <StackPanel Grid.Column="1">
+                                    <TextBlock Text="{Binding GuardianStatusText}" FontSize="12" FontWeight="SemiBold" TextWrapping="Wrap">
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="Foreground" Value="{DynamicResource WarningBrush}" />
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding GuardianTone}" Value="Success">
+                                                        <Setter Property="Foreground" Value="{DynamicResource SuccessBrush}" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
+                                    <TextBlock Text="{Binding GuardianStatusCaption}" Style="{StaticResource SettingsHelper}" Margin="0,2,0,0" />
+                                </StackPanel>
+                            </Grid>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <!-- Right Main Content Area -->
+                <Grid Grid.Column="1">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="64" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+
+                    <!-- Title Bar (double-click maximizes/restores cleanly respecting taskbar) -->
+                    <Grid Grid.Row="0" Margin="26,12,14,8" MouseLeftButtonDown="Header_MouseLeftButtonDown">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="Settings" FontSize="24" FontWeight="Light" VerticalAlignment="Center" />
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                            <Button Style="{StaticResource WindowControl}" Click="Minimize_Click" ToolTip="Minimize" AutomationProperties.Name="Minimize settings">
+                                <Path Data="{StaticResource MinimizeGeometry}" Stroke="{DynamicResource TextBrush}" StrokeThickness="1.4" Stretch="Uniform" Width="12" Height="12" />
+                            </Button>
+                            <Button Style="{StaticResource WindowControl}" Click="Maximize_Click" ToolTip="Maximize or restore" AutomationProperties.Name="Maximize or restore settings">
+                                <Path Data="{StaticResource MaximizeGeometry}" Stroke="{DynamicResource TextBrush}" StrokeThickness="1.35" Stretch="Uniform" Width="11" Height="11" />
+                            </Button>
+                            <Button Style="{StaticResource WindowControl}" Click="Close_Click" ToolTip="Close settings (Esc)" AutomationProperties.Name="Close settings">
+                                <Path Data="{StaticResource CloseGeometry}" Stroke="{DynamicResource TextBrush}" StrokeThickness="1.5" Stretch="Uniform" Width="12" Height="12" />
+                            </Button>
+                        </StackPanel>
+                    </Grid>
+
+                    <ScrollViewer x:Name="SettingsScroll"
+                                  Grid.Row="1"
+                                  ScrollChanged="SettingsScroll_ScrollChanged"
+                                  VerticalScrollBarVisibility="Auto"
+                                  HorizontalScrollBarVisibility="Disabled"
+                                  Padding="26,4,26,20"
+                                  KeyboardNavigation.TabNavigation="Local">
+                        <StackPanel>
+
+                            <!-- 1. GENERAL -->
+                            <Border x:Name="GeneralSection" Style="{StaticResource SettingsPanel}">
+                                <StackPanel>
+                                    <Grid Margin="0,0,0,14">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                            <Path Data="{StaticResource ShieldGeometry}" Stroke="{DynamicResource AccentBrush}" StrokeThickness="1.5" Fill="Transparent" Stretch="Uniform" Width="22" Height="22" Margin="0,0,12,0" />
+                                            <TextBlock Text="General &amp; Guardian" Style="{StaticResource SettingsSectionTitle}" VerticalAlignment="Center" />
+                                        </StackPanel>
+                                        <ToggleButton x:Name="GuardianSettingToggle"
+                                                      Grid.Column="1"
+                                                      Style="{StaticResource SwitchToggleButton}"
+                                                      IsChecked="{Binding GuardianEnabled, Mode=OneWay}"
+                                                      Click="GuardianSetting_Click"
+                                                      AutomationProperties.Name="Guardian automatic control"
+                                                      VerticalAlignment="Center" />
+                                        <TextBlock Grid.Column="2" Text="{Binding GuardianStatusText}" FontSize="12.5" FontWeight="SemiBold" VerticalAlignment="Center" Margin="10,0,0,0">
+                                            <TextBlock.Style>
+                                                <Style TargetType="TextBlock">
+                                                    <Setter Property="Foreground" Value="{DynamicResource WarningBrush}" />
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding GuardianTone}" Value="Success">
+                                                            <Setter Property="Foreground" Value="{DynamicResource SuccessBrush}" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </TextBlock.Style>
+                                        </TextBlock>
+                                    </Grid>
+
+                                    <Border BorderBrush="{DynamicResource DividerBrush}" BorderThickness="0,1,0,0" Padding="0,12,0,12">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <StackPanel Margin="0,0,16,0">
+                                                <TextBlock Text="Start with Windows" Style="{StaticResource SettingsFieldLabel}" />
+                                                <TextBlock Text="Register current-user scheduled tasks to launch the Agent and tray quietly at sign-in." Style="{StaticResource SettingsHelper}" />
+                                            </StackPanel>
+                                            <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,16,0">
+                                                <StackPanel Orientation="Horizontal">
+                                                    <TextBlock Text="Task health: " FontSize="11" Foreground="{DynamicResource MutedTextBrush}" />
+                                                    <TextBlock Text="{Binding StartupHealthTitle}" FontSize="11" FontWeight="SemiBold">
+                                                        <TextBlock.Style>
+                                                            <Style TargetType="TextBlock">
+                                                                <Setter Property="Foreground" Value="{DynamicResource WarningBrush}" />
+                                                                <Style.Triggers>
+                                                                    <DataTrigger Binding="{Binding StartupHealthTone}" Value="Success"><Setter Property="Foreground" Value="{DynamicResource SuccessBrush}" /></DataTrigger>
+                                                                    <DataTrigger Binding="{Binding StartupHealthTone}" Value="Neutral"><Setter Property="Foreground" Value="{DynamicResource MutedTextBrush}" /></DataTrigger>
+                                                                </Style.Triggers>
+                                                            </Style>
+                                                        </TextBlock.Style>
+                                                    </TextBlock>
+                                                </StackPanel>
+                                                <Button Content="Repair task"
+                                                        Visibility="{Binding ShowStartupRepair, Converter={StaticResource BooleanToVisibilityConverter}}"
+                                                        Style="{StaticResource InlineIssueButton}"
+                                                        Foreground="{DynamicResource WarningBrush}"
+                                                        HorizontalAlignment="Left"
+                                                        Margin="0,4,0,0"
+                                                        Click="RepairStartup_Click"
+                                                        AutomationProperties.Name="Repair startup task" />
+                                            </StackPanel>
+                                            <ToggleButton Grid.Column="2" Style="{StaticResource SwitchToggleButton}" IsChecked="{Binding StartWithWindows, Mode=TwoWay}" AutomationProperties.Name="Start ChargePilot with Windows" VerticalAlignment="Center" />
+                                        </Grid>
+                                    </Border>
+
+                                    <Border BorderBrush="{DynamicResource DividerBrush}" BorderThickness="0,1,0,0" Padding="0,12,0,12">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <StackPanel Margin="0,0,16,0">
+                                                <TextBlock Text="Silent startup" Style="{StaticResource SettingsFieldLabel}" />
+                                                <TextBlock Text="Start ChargePilot quietly in the notification area without routine startup notifications." Style="{StaticResource SettingsHelper}" />
+                                            </StackPanel>
+                                            <ToggleButton Grid.Column="1" Style="{StaticResource SwitchToggleButton}" IsChecked="{Binding SilentStartup, Mode=TwoWay}" AutomationProperties.Name="Silent startup" VerticalAlignment="Center" />
+                                        </Grid>
+                                    </Border>
+
+                                    <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                                        <Path Data="{StaticResource InfoGeometry}" Stroke="{DynamicResource AccentBrush}" StrokeThickness="1.4" Stretch="Uniform" Width="15" Height="15" Margin="0,0,8,0" VerticalAlignment="Center" />
+                                        <TextBlock Text="{Binding GuardianHelperText}" Style="{StaticResource SettingsHelper}" Margin="0" VerticalAlignment="Center" />
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
+
+                            <!-- 2. CHARGE PLAN (with NumericSteppers, Live SmartChargeRail Preview, Live Validation & HighTargetAcknowledged!) -->
+                            <Border x:Name="ChargePlanSection" Style="{StaticResource SettingsPanel}" Margin="0,14,0,0">
+                                <StackPanel>
+                                    <Grid Margin="0,0,0,14">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                            <Path Data="{StaticResource RailGeometry}" Stroke="{DynamicResource AccentBrush}" StrokeThickness="1.5" Stretch="Uniform" Width="22" Height="22" Margin="0,0,12,0" />
+                                            <TextBlock Text="Charge plan" Style="{StaticResource SettingsSectionTitle}" VerticalAlignment="Center" />
+                                        </StackPanel>
+                                        <Button Grid.Column="1" Content="Reset defaults" Style="{StaticResource TextButton}" FontSize="11.5" Click="ResetChargePlan_Click" />
+                                    </Grid>
+
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="14" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="14" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="14" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+
+                                        <StackPanel Grid.Column="0">
+                                            <TextBlock Text="Target percentage" Style="{StaticResource SettingsFieldLabel}" />
+                                            <local:NumericStepper Value="{Binding TargetPercentage, Mode=TwoWay}" Minimum="61" Maximum="99" Suffix="%" AccessibleName="Target percentage" Margin="0,7,0,0" />
+                                            <TextBlock Text="Requested charge ceiling (61-99%)." Style="{StaticResource SettingsHelper}" />
+                                        </StackPanel>
+
+                                        <StackPanel Grid.Column="2">
+                                            <TextBlock Text="Boost start" Style="{StaticResource SettingsFieldLabel}" />
+                                            <local:NumericStepper Value="{Binding BoostStartPercentage, Mode=TwoWay}" Minimum="0" Maximum="99" Suffix="%" AccessibleName="Boost start percentage" Margin="0,7,0,0" />
+                                            <TextBlock Text="Allow boost at or above this level (0% allows anytime)." Style="{StaticResource SettingsHelper}" />
+                                        </StackPanel>
+
+                                        <StackPanel Grid.Column="4">
+                                            <TextBlock Text="Stop lead" Style="{StaticResource SettingsFieldLabel}" />
+                                            <local:NumericStepper Value="{Binding StopLeadPercentage, Mode=TwoWay}" Minimum="0" Maximum="25" Suffix="%" AccessibleName="Stop lead percentage" Margin="0,7,0,0" />
+                                            <TextBlock Text="Restore Conservation before target by this % (0% allowed)." Style="{StaticResource SettingsHelper}" />
+                                        </StackPanel>
+
+                                        <StackPanel Grid.Column="6">
+                                            <TextBlock Text="Recharge hysteresis" Style="{StaticResource SettingsFieldLabel}" />
+                                            <local:NumericStepper Value="{Binding RechargeHysteresisPercentage, Mode=TwoWay}" Minimum="1" Maximum="40" Suffix="%" AccessibleName="Recharge hysteresis percentage" Margin="0,7,0,0" />
+                                            <TextBlock Text="Hold Conservation until battery drops this % below target." Style="{StaticResource SettingsHelper}" />
+                                        </StackPanel>
+                                    </Grid>
+
+                                    <!-- Live SmartChargeRail Preview -->
+                                    <Border Background="{DynamicResource SurfaceAltBrush}"
+                                            BorderBrush="{DynamicResource DividerBrush}"
+                                            BorderThickness="1"
+                                            CornerRadius="10"
+                                            Padding="12,10"
+                                            Margin="0,14,0,0">
+                                        <StackPanel>
+                                            <Grid Margin="4,0,4,4">
+                                                <TextBlock Text="Live threshold preview" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource MutedTextBrush}" />
+                                                <TextBlock Text="{Binding SecureAndResumeSummary}" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource TextBrush}" HorizontalAlignment="Right" />
+                                            </Grid>
+                                            <local:SmartChargeRail Height="102"
+                                                                   Current="{Binding PreviewBatteryValue}"
+                                                                   BoostStart="{Binding BoostStartPercentage}"
+                                                                   Secure="{Binding PreviewSecureTrigger}"
+                                                                   Resume="{Binding PreviewResumeTrigger}"
+                                                                   Target="{Binding TargetPercentage}"
+                                                                   GuardianEnabled="{Binding GuardianEnabled}"
+                                                                   StateTone="{Binding PreviewStateTone}"
+                                                                   TrackBrush="{DynamicResource ProgressTrackBrush}"
+                                                                   FillBrush="{DynamicResource RailFillBrush}"
+                                                                   AccentBrush="{DynamicResource AccentBrush}"
+                                                                   SuccessBrush="{DynamicResource SuccessBrush}"
+                                                                   WarningBrush="{DynamicResource WarningBrush}"
+                                                                   DangerBrush="{DynamicResource DangerBrush}"
+                                                                   RapidBrush="{DynamicResource RapidBrush}"
+                                                                   TextBrush="{DynamicResource TextBrush}"
+                                                                   MutedTextBrush="{DynamicResource MutedTextBrush}"
+                                                                   SurfaceBrush="{DynamicResource SurfaceAltBrush}"
+                                                                   OnAccentPillBrush="{DynamicResource OnAccentPillBrush}"
+                                                                   OnSuccessPillBrush="{DynamicResource OnSuccessPillBrush}"
+                                                                   OnWarningPillBrush="{DynamicResource OnWarningPillBrush}"
+                                                                   OnRapidPillBrush="{DynamicResource OnRapidPillBrush}"
+                                                                   OnDangerPillBrush="{DynamicResource OnDangerPillBrush}" />
+                                        </StackPanel>
+                                    </Border>
+
+                                    <!-- Elevated Target Warning (86-94%) -->
+                                    <Border Visibility="{Binding ShowElevatedTargetWarning, Converter={StaticResource BooleanToVisibilityConverter}}"
+                                            Style="{StaticResource IssueRowStyle}"
+                                            Background="{DynamicResource WarningSoftBrush}"
+                                            BorderBrush="{DynamicResource WarningBrush}"
+                                            Margin="0,12,0,0">
+                                        <TextBlock Text="Targets from 86% through 94% carry elevated long-term battery wear compared to 80%."
+                                                   FontSize="11.5"
+                                                   Foreground="{DynamicResource WarningBrush}"
+                                                   TextWrapping="Wrap" />
+                                    </Border>
+
+                                    <!-- High-target acknowledgement gate (95-99%) -->
+                                    <Border Visibility="{Binding RequiresHighTargetAcknowledgement, Converter={StaticResource BooleanToVisibilityConverter}}"
+                                            Style="{StaticResource IssueRowStyle}"
+                                            Background="{DynamicResource DangerSoftBrush}"
+                                            BorderBrush="{DynamicResource DangerBrush}"
+                                            Margin="0,12,0,0">
+                                        <StackPanel>
+                                            <TextBlock Text="Targets from 95% through 99% carry high battery wear risk and require explicit acknowledgement before saving."
+                                                       FontSize="11.5"
+                                                       FontWeight="SemiBold"
+                                                       Foreground="{DynamicResource DangerBrush}"
+                                                       TextWrapping="Wrap" />
+                                            <CheckBox Content="I understand the battery wear risk and authorize a 95-99% target"
+                                                      IsChecked="{Binding HighTargetAcknowledged, Mode=TwoWay}"
+                                                      Foreground="{DynamicResource DangerBrush}"
+                                                      Margin="0,8,0,0"
+                                                      AutomationProperties.Name="Acknowledge high target risk" />
+                                        </StackPanel>
+                                    </Border>
+
+                                    <!-- Live SettingsValidator Error Summary -->
+                                    <Border Visibility="{Binding HasValidationErrors, Converter={StaticResource BooleanToVisibilityConverter}}"
+                                            Style="{StaticResource IssueRowStyle}"
+                                            Background="{DynamicResource DangerSoftBrush}"
+                                            BorderBrush="{DynamicResource DangerBrush}"
+                                            Margin="0,10,0,0">
+                                        <TextBlock Text="{Binding ValidationErrorSummary}"
+                                                   FontSize="11.5"
+                                                   Foreground="{DynamicResource DangerBrush}"
+                                                   TextWrapping="Wrap" />
+                                    </Border>
+
+                                    <!-- Boost Preference & Prevent Sleep -->
+                                    <Border BorderBrush="{DynamicResource DividerBrush}" BorderThickness="0,1,0,0" Padding="0,14,0,0" Margin="0,14,0,0">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="20" />
+                                                <ColumnDefinition Width="*" />
+                                            </Grid.ColumnDefinitions>
+                                            <Grid Grid.Column="0">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="168" />
+                                                </Grid.ColumnDefinitions>
+                                                <StackPanel Margin="0,0,12,0">
+                                                    <TextBlock Text="Boost preference" Style="{StaticResource SettingsFieldLabel}" />
+                                                    <TextBlock Text="Temporary Lenovo mode Guardian requests during boost." Style="{StaticResource SettingsHelper}" />
+                                                </StackPanel>
+                                                <ComboBox Grid.Column="1"
+                                                          Style="{StaticResource ComboBoxStyle}"
+                                                          SelectedIndex="{Binding SelectedBoostIndex, Mode=TwoWay}"
+                                                          VerticalAlignment="Center"
+                                                          AutomationProperties.Name="Boost preference">
+                                                    <ComboBoxItem Content="Standard" />
+                                                    <ComboBoxItem Content="Rapid" />
+                                                </ComboBox>
+                                            </Grid>
+
+                                            <Border Grid.Column="2" BorderBrush="{DynamicResource DividerBrush}" BorderThickness="1,0,0,0" Padding="18,0,0,0">
+                                                <Grid>
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="*" />
+                                                        <ColumnDefinition Width="Auto" />
+                                                    </Grid.ColumnDefinitions>
+                                                    <StackPanel Margin="0,0,14,0">
+                                                        <TextBlock Text="Prevent automatic sleep during boost" Style="{StaticResource SettingsFieldLabel}" />
+                                                        <TextBlock Text="Keep Windows awake while boosting until Conservation is restored." Style="{StaticResource SettingsHelper}" />
+                                                    </StackPanel>
+                                                    <ToggleButton Grid.Column="1"
+                                                                  Style="{StaticResource SwitchToggleButton}"
+                                                                  IsChecked="{Binding PreventSleepWhileBoostCharging, Mode=TwoWay}"
+                                                                  AutomationProperties.Name="Prevent automatic sleep during boost"
+                                                                  VerticalAlignment="Center" />
+                                                </Grid>
+                                            </Border>
+                                        </Grid>
+                                    </Border>
+                                </StackPanel>
+                            </Border>
+
+                            <!-- 3. NOTIFICATIONS & ALERTS (3rd in BOTH Nav AND Document — Collapsed by default!) -->
+                            <Expander x:Name="NotificationsSection"
+                                      Header="Notifications &amp; alerts"
+                                      Style="{StaticResource SettingsExpanderStyle}"
+                                      Margin="0,14,0,0"
+                                      IsExpanded="False">
+                                <StackPanel>
+                                    <Grid Margin="0,0,0,14">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel Margin="0,0,16,0">
+                                            <TextBlock Text="Notifications enabled" Style="{StaticResource SettingsFieldLabel}" />
+                                            <TextBlock Text="Controls non-intrusive toast notifications only. Guardian protection and logs continue regardless." Style="{StaticResource SettingsHelper}" />
+                                        </StackPanel>
+                                        <ToggleButton Grid.Column="1" Style="{StaticResource SwitchToggleButton}" IsChecked="{Binding NotificationPreferences.NotificationsEnabled, Mode=TwoWay}" AutomationProperties.Name="Notifications enabled" VerticalAlignment="Center" />
+                                    </Grid>
+
+                                    <StackPanel IsEnabled="{Binding NotificationPreferences.NotificationsEnabled}">
+                                        <TextBlock Text="Charging activity" FontSize="13" FontWeight="SemiBold" Margin="0,4,0,8" />
+                                        <Grid>
+                                            <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="24" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                                            <StackPanel Grid.Column="0">
+                                                <Grid Margin="0,0,0,8"><Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions><TextBlock Text="Standard boost started" Style="{StaticResource SettingsFieldLabel}" VerticalAlignment="Center" /><ToggleButton Grid.Column="1" Style="{StaticResource SwitchToggleButton}" IsChecked="{Binding NotificationPreferences.StandardBoostStarted, Mode=TwoWay}" /></Grid>
+                                                <Grid Margin="0,0,0,8"><Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions><TextBlock Text="Rapid boost started" Style="{StaticResource SettingsFieldLabel}" VerticalAlignment="Center" /><ToggleButton Grid.Column="1" Style="{StaticResource SwitchToggleButton}" IsChecked="{Binding NotificationPreferences.RapidBoostStarted, Mode=TwoWay}" /></Grid>
+                                            </StackPanel>
+                                            <StackPanel Grid.Column="2">
+                                                <Grid Margin="0,0,0,8"><Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions><TextBlock Text="Target secured" Style="{StaticResource SettingsFieldLabel}" VerticalAlignment="Center" /><ToggleButton Grid.Column="1" Style="{StaticResource SwitchToggleButton}" IsChecked="{Binding NotificationPreferences.TargetSecured, Mode=TwoWay}" /></Grid>
+                                                <Grid Margin="0,0,0,8"><Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions><TextBlock Text="Recharge session resumed" Style="{StaticResource SettingsFieldLabel}" VerticalAlignment="Center" /><ToggleButton Grid.Column="1" Style="{StaticResource SwitchToggleButton}" IsChecked="{Binding NotificationPreferences.RechargeSessionResumed, Mode=TwoWay}" /></Grid>
+                                            </StackPanel>
+                                        </Grid>
+
+                                        <TextBlock Text="Connection, Guardian &amp; startup" FontSize="13" FontWeight="SemiBold" Margin="0,10,0,8" />
+                                        <Grid>
+                                            <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="24" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                                            <StackPanel Grid.Column="0">
+                                                <Grid Margin="0,0,0,8"><Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions><TextBlock Text="Agent disconnected" Style="{StaticResource SettingsFieldLabel}" VerticalAlignment="Center" /><ToggleButton Grid.Column="1" Style="{StaticResource SwitchToggleButton}" IsChecked="{Binding NotificationPreferences.AgentDisconnected, Mode=TwoWay}" /></Grid>
+                                                <Grid Margin="0,0,0,8"><Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions><TextBlock Text="Agent reconnected" Style="{StaticResource SettingsFieldLabel}" VerticalAlignment="Center" /><ToggleButton Grid.Column="1" Style="{StaticResource SwitchToggleButton}" IsChecked="{Binding NotificationPreferences.AgentReconnected, Mode=TwoWay}" /></Grid>
+                                                <Grid Margin="0,0,0,8"><Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions><TextBlock Text="Startup repair required" Style="{StaticResource SettingsFieldLabel}" VerticalAlignment="Center" /><ToggleButton Grid.Column="1" Style="{StaticResource SwitchToggleButton}" IsChecked="{Binding NotificationPreferences.StartupRepairRequired, Mode=TwoWay}" /></Grid>
+                                            </StackPanel>
+                                            <StackPanel Grid.Column="2">
+                                                <Grid Margin="0,0,0,8"><Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions><TextBlock Text="Guardian enabled" Style="{StaticResource SettingsFieldLabel}" VerticalAlignment="Center" /><ToggleButton Grid.Column="1" Style="{StaticResource SwitchToggleButton}" IsChecked="{Binding NotificationPreferences.GuardianEnabled, Mode=TwoWay}" /></Grid>
+                                                <Grid Margin="0,0,0,8"><Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions><TextBlock Text="Automatic control paused" Style="{StaticResource SettingsFieldLabel}" VerticalAlignment="Center" /><ToggleButton Grid.Column="1" Style="{StaticResource SwitchToggleButton}" IsChecked="{Binding NotificationPreferences.AutomaticControlPaused, Mode=TwoWay}" /></Grid>
+                                                <Grid Margin="0,0,0,8"><Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions><TextBlock Text="Charge plan updated" Style="{StaticResource SettingsFieldLabel}" VerticalAlignment="Center" /><ToggleButton Grid.Column="1" Style="{StaticResource SwitchToggleButton}" IsChecked="{Binding NotificationPreferences.ChargePlanChanged, Mode=TwoWay}" /></Grid>
+                                            </StackPanel>
+                                        </Grid>
+
+                                        <TextBlock Text="Faults &amp; safety alerts" FontSize="13" FontWeight="SemiBold" Margin="0,10,0,8" />
+                                        <Grid>
+                                            <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="24" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                                            <StackPanel Grid.Column="0">
+                                                <Grid Margin="0,0,0,8"><Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions><TextBlock Text="Mode verification failed" Style="{StaticResource SettingsFieldLabel}" VerticalAlignment="Center" /><ToggleButton Grid.Column="1" Style="{StaticResource SwitchToggleButton}" IsChecked="{Binding NotificationPreferences.ModeVerificationFailed, Mode=TwoWay}" /></Grid>
+                                                <Grid Margin="0,0,0,8"><Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions><TextBlock Text="Protection restoration failed" Style="{StaticResource SettingsFieldLabel}" VerticalAlignment="Center" /><ToggleButton Grid.Column="1" Style="{StaticResource SwitchToggleButton}" IsChecked="{Binding NotificationPreferences.ConservationRestorationFailed, Mode=TwoWay}" /></Grid>
+                                                <Grid Margin="0,0,0,8"><Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions><TextBlock Text="Backend unavailable" Style="{StaticResource SettingsFieldLabel}" VerticalAlignment="Center" /><ToggleButton Grid.Column="1" Style="{StaticResource SwitchToggleButton}" IsChecked="{Binding NotificationPreferences.BackendUnavailable, Mode=TwoWay}" /></Grid>
+                                            </StackPanel>
+                                            <StackPanel Grid.Column="2">
+                                                <Grid Margin="0,0,0,8"><Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions><TextBlock Text="Telemetry unavailable" Style="{StaticResource SettingsFieldLabel}" VerticalAlignment="Center" /><ToggleButton Grid.Column="1" Style="{StaticResource SwitchToggleButton}" IsChecked="{Binding NotificationPreferences.BatteryTelemetryUnavailable, Mode=TwoWay}" /></Grid>
+                                                <Grid Margin="0,0,0,8"><Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions><TextBlock Text="Target / plateau / sleep alert" Style="{StaticResource SettingsFieldLabel}" VerticalAlignment="Center" /><ToggleButton Grid.Column="1" Style="{StaticResource SwitchToggleButton}" IsChecked="{Binding NotificationPreferences.GuardianCannotEnforceTarget, Mode=TwoWay}" /></Grid>
+                                                <Grid Margin="0,0,0,8"><Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions><TextBlock Text="Startup task unhealthy" Style="{StaticResource SettingsFieldLabel}" VerticalAlignment="Center" /><ToggleButton Grid.Column="1" Style="{StaticResource SwitchToggleButton}" IsChecked="{Binding NotificationPreferences.StartupTaskUnhealthy, Mode=TwoWay}" /></Grid>
+                                            </StackPanel>
+                                        </Grid>
+
+                                        <TextBlock Text="Low-priority &amp; startup notices" FontSize="13" FontWeight="SemiBold" Margin="0,10,0,8" />
+                                        <Grid>
+                                            <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="24" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                                            <StackPanel Grid.Column="0">
+                                                <Grid Margin="0,0,0,8"><Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions><TextBlock Text="App started" Style="{StaticResource SettingsFieldLabel}" VerticalAlignment="Center" /><ToggleButton Grid.Column="1" Style="{StaticResource SwitchToggleButton}" IsChecked="{Binding NotificationPreferences.AppStarted, Mode=TwoWay}" /></Grid>
+                                                <Grid Margin="0,0,0,8"><Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions><TextBlock Text="Agent connected" Style="{StaticResource SettingsFieldLabel}" VerticalAlignment="Center" /><ToggleButton Grid.Column="1" Style="{StaticResource SwitchToggleButton}" IsChecked="{Binding NotificationPreferences.AgentConnected, Mode=TwoWay}" /></Grid>
+                                                <Grid Margin="0,0,0,8"><Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions><TextBlock Text="Secure trigger reached" Style="{StaticResource SettingsFieldLabel}" VerticalAlignment="Center" /><ToggleButton Grid.Column="1" Style="{StaticResource SwitchToggleButton}" IsChecked="{Binding NotificationPreferences.SecureTriggerReached, Mode=TwoWay}" /></Grid>
+                                            </StackPanel>
+                                            <StackPanel Grid.Column="2">
+                                                <Grid Margin="0,0,0,8"><Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions><TextBlock Text="Charger disconnected during boost" Style="{StaticResource SettingsFieldLabel}" VerticalAlignment="Center" /><ToggleButton Grid.Column="1" Style="{StaticResource SwitchToggleButton}" IsChecked="{Binding NotificationPreferences.AcDisconnectedDuringSession, Mode=TwoWay}" /></Grid>
+                                                <Grid Margin="0,0,0,8"><Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions><TextBlock Text="Charger reconnected" Style="{StaticResource SettingsFieldLabel}" VerticalAlignment="Center" /><ToggleButton Grid.Column="1" Style="{StaticResource SwitchToggleButton}" IsChecked="{Binding NotificationPreferences.AcReconnectedDuringSession, Mode=TwoWay}" /></Grid>
+                                            </StackPanel>
+                                        </Grid>
+                                    </StackPanel>
+
+                                    <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+                                        <Button Content="Enable all" Style="{StaticResource SecondaryButton}" Click="EnableAllNotifications_Click" Margin="0,0,8,0" />
+                                        <Button Content="Disable all" Style="{StaticResource SecondaryButton}" Click="DisableAllNotifications_Click" Margin="0,0,8,0" />
+                                        <Button Content="Restore recommended" Style="{StaticResource TextButton}" Click="RestoreNotificationDefaults_Click" />
+                                    </StackPanel>
+                                </StackPanel>
+                            </Expander>
+
+                            <!-- 4. APPEARANCE (4th in BOTH Nav AND Document — with Live Theme Preview!) -->
+                            <Border x:Name="AppearanceSection" Style="{StaticResource SettingsPanel}" Margin="0,14,0,0">
+                                <StackPanel>
+                                    <StackPanel Orientation="Horizontal" Margin="0,0,0,14">
+                                        <Path Data="{StaticResource SunGeometry}" Stroke="{DynamicResource AccentBrush}" StrokeThickness="1.5" Stretch="Uniform" Width="22" Height="22" Margin="0,0,12,0" />
+                                        <TextBlock Text="Appearance" Style="{StaticResource SettingsSectionTitle}" VerticalAlignment="Center" />
+                                    </StackPanel>
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="210" />
+                                            <ColumnDefinition Width="20" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="20" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel Grid.Column="0">
+                                            <TextBlock Text="Theme (live preview)" Style="{StaticResource SettingsFieldLabel}" />
+                                            <ComboBox Style="{StaticResource ComboBoxStyle}"
+                                                      SelectedIndex="{Binding SelectedThemeIndex, Mode=TwoWay}"
+                                                      Margin="0,7,0,0"
+                                                      AutomationProperties.Name="Theme">
+                                                <ComboBoxItem Content="System" />
+                                                <ComboBoxItem Content="Light" />
+                                                <ComboBoxItem Content="Dark" />
+                                            </ComboBox>
+                                        </StackPanel>
+                                        <Border Grid.Column="2" BorderBrush="{DynamicResource DividerBrush}" BorderThickness="1,0,0,0" Padding="18,0,0,0">
+                                            <Grid VerticalAlignment="Center">
+                                                <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                                                <StackPanel Margin="0,0,12,0">
+                                                    <TextBlock Text="Reduce motion" Style="{StaticResource SettingsFieldLabel}" />
+                                                    <TextBlock Text="Disable popup and toast animations." Style="{StaticResource SettingsHelper}" />
+                                                </StackPanel>
+                                                <ToggleButton Grid.Column="1" Style="{StaticResource SwitchToggleButton}" IsChecked="{Binding ReduceMotion, Mode=TwoWay}" AutomationProperties.Name="Reduce motion" VerticalAlignment="Center" />
+                                            </Grid>
+                                        </Border>
+                                        <Border Grid.Column="4" BorderBrush="{DynamicResource DividerBrush}" BorderThickness="1,0,0,0" Padding="18,0,0,0">
+                                            <Grid VerticalAlignment="Center">
+                                                <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                                                <StackPanel Margin="0,0,12,0">
+                                                    <TextBlock Text="Show compact widget" Style="{StaticResource SettingsFieldLabel}" />
+                                                    <TextBlock Text="Keep the floating battery widget visible." Style="{StaticResource SettingsHelper}" />
+                                                </StackPanel>
+                                                <ToggleButton Grid.Column="1" Style="{StaticResource SwitchToggleButton}" IsChecked="{Binding WidgetVisible, Mode=TwoWay}" AutomationProperties.Name="Show compact widget" VerticalAlignment="Center" />
+                                            </Grid>
+                                        </Border>
+                                    </Grid>
+                                </StackPanel>
+                            </Border>
+
+                            <!-- 5. ADVANCED (ALL 20+ timing, verification, safety & supervisor parameters!) -->
+                            <Expander x:Name="AdvancedSection"
+                                      Header="Advanced timing &amp; safety"
+                                      Style="{StaticResource SettingsExpanderStyle}"
+                                      Margin="0,14,0,0"
+                                      IsExpanded="False">
+                                <StackPanel>
+                                    <Grid Margin="0,0,0,12">
+                                        <TextBlock Text="Fine-grained Agent polling, verification, alert, and supervisor intervals. All values are validated by the Agent." Style="{StaticResource SettingsHelper}" Margin="0" VerticalAlignment="Center" />
+                                        <Button Content="Reset advanced defaults" Style="{StaticResource TextButton}" FontSize="11.5" HorizontalAlignment="Right" Click="ResetAdvanced_Click" />
+                                    </Grid>
+
+                                    <TextBlock Text="Polling intervals (ms)" FontSize="12.5" FontWeight="SemiBold" Margin="0,2,0,8" />
+                                    <UniformGrid Columns="3" Margin="0,0,0,12">
+                                        <StackPanel Margin="0,0,10,8"><TextBlock Text="Active boost poll" Style="{StaticResource SettingsHelper}" Margin="0,0,0,4" /><local:NumericStepper Value="{Binding ActivePollMs, Mode=TwoWay}" Minimum="1000" Maximum="120000" Step="1000" Suffix="ms" AccessibleName="Active boost poll ms" /></StackPanel>
+                                        <StackPanel Margin="5,0,5,8"><TextBlock Text="Near-target poll" Style="{StaticResource SettingsHelper}" Margin="0,0,0,4" /><local:NumericStepper Value="{Binding NearTargetPollMs, Mode=TwoWay}" Minimum="1000" Maximum="60000" Step="1000" Suffix="ms" AccessibleName="Near target poll ms" /></StackPanel>
+                                        <StackPanel Margin="10,0,0,8"><TextBlock Text="Idle AC poll" Style="{StaticResource SettingsHelper}" Margin="0,0,0,4" /><local:NumericStepper Value="{Binding IdleAcPollMs, Mode=TwoWay}" Minimum="1000" Maximum="300000" Step="1000" Suffix="ms" AccessibleName="Idle AC poll ms" /></StackPanel>
+                                        <StackPanel Margin="0,0,10,0"><TextBlock Text="On-battery poll" Style="{StaticResource SettingsHelper}" Margin="0,0,0,4" /><local:NumericStepper Value="{Binding OnBatteryPollMs, Mode=TwoWay}" Minimum="1000" Maximum="300000" Step="5000" Suffix="ms" AccessibleName="On battery poll ms" /></StackPanel>
+                                        <StackPanel Margin="5,0,5,0"><TextBlock Text="Power status poll" Style="{StaticResource SettingsHelper}" Margin="0,0,0,4" /><local:NumericStepper Value="{Binding PowerStatusPollMs, Mode=TwoWay}" Minimum="250" Maximum="30000" Step="250" Suffix="ms" AccessibleName="Power status poll ms" /></StackPanel>
+                                    </UniformGrid>
+
+                                    <TextBlock Text="Mode verification &amp; retries" FontSize="12.5" FontWeight="SemiBold" Margin="0,4,0,8" />
+                                    <UniformGrid Columns="3" Margin="0,0,0,12">
+                                        <StackPanel Margin="0,0,10,8"><TextBlock Text="Mode settle delay" Style="{StaticResource SettingsHelper}" Margin="0,0,0,4" /><local:NumericStepper Value="{Binding ModeSettleDelayMs, Mode=TwoWay}" Minimum="100" Maximum="10000" Step="50" Suffix="ms" AccessibleName="Mode settle delay ms" /></StackPanel>
+                                        <StackPanel Margin="5,0,5,8"><TextBlock Text="Verification timeout" Style="{StaticResource SettingsHelper}" Margin="0,0,0,4" /><local:NumericStepper Value="{Binding ModeVerificationTimeoutMs, Mode=TwoWay}" Minimum="500" Maximum="30000" Step="500" Suffix="ms" AccessibleName="Verification timeout ms" /></StackPanel>
+                                        <StackPanel Margin="10,0,0,8"><TextBlock Text="Mode write timeout" Style="{StaticResource SettingsHelper}" Margin="0,0,0,4" /><local:NumericStepper Value="{Binding ModeWriteTimeoutMs, Mode=TwoWay}" Minimum="500" Maximum="30000" Step="500" Suffix="ms" AccessibleName="Mode write timeout ms" /></StackPanel>
+                                        <StackPanel Margin="0,0,10,0"><TextBlock Text="Restore retry count" Style="{StaticResource SettingsHelper}" Margin="0,0,0,4" /><local:NumericStepper Value="{Binding RestoreRetryCount, Mode=TwoWay}" Minimum="0" Maximum="5" Step="1" Suffix="x" AccessibleName="Restore retry count" /></StackPanel>
+                                        <StackPanel Margin="5,0,5,0"><TextBlock Text="Restore retry delay" Style="{StaticResource SettingsHelper}" Margin="0,0,0,4" /><local:NumericStepper Value="{Binding RestoreRetryDelayMs, Mode=TwoWay}" Minimum="100" Maximum="15000" Step="250" Suffix="ms" AccessibleName="Restore retry delay ms" /></StackPanel>
+                                    </UniformGrid>
+
+                                    <TextBlock Text="Safety &amp; alert thresholds" FontSize="12.5" FontWeight="SemiBold" Margin="0,4,0,8" />
+                                    <UniformGrid Columns="3" Margin="0,0,0,12">
+                                        <StackPanel Margin="0,0,10,8"><TextBlock Text="Charge plateau warning" Style="{StaticResource SettingsHelper}" Margin="0,0,0,4" /><local:NumericStepper Value="{Binding ChargePlateauMinutes, Mode=TwoWay}" Minimum="0" Maximum="180" Step="1" Suffix="min" AccessibleName="Charge plateau minutes" /></StackPanel>
+                                        <StackPanel Margin="5,0,5,8"><TextBlock Text="Danger threshold" Style="{StaticResource SettingsHelper}" Margin="0,0,0,4" /><local:NumericStepper Value="{Binding DangerThresholdPercentage, Mode=TwoWay}" Minimum="0" Maximum="99" Step="1" Suffix="%" AccessibleName="Danger threshold percentage" /></StackPanel>
+                                        <StackPanel Margin="10,0,0,8"><TextBlock Text="Danger margin" Style="{StaticResource SettingsHelper}" Margin="0,0,0,4" /><local:NumericStepper Value="{Binding DangerMarginPercentage, Mode=TwoWay}" Minimum="0" Maximum="99" Step="1" Suffix="%" AccessibleName="Danger margin percentage" /></StackPanel>
+                                        <StackPanel Margin="0,0,10,0"><TextBlock Text="Telemetry grace period" Style="{StaticResource SettingsHelper}" Margin="0,0,0,4" /><local:NumericStepper Value="{Binding TelemetryGraceMs, Mode=TwoWay}" Minimum="1000" Maximum="120000" Step="1000" Suffix="ms" AccessibleName="Telemetry grace period ms" /></StackPanel>
+                                        <StackPanel Margin="5,0,5,0"><TextBlock Text="Critical alert repeat" Style="{StaticResource SettingsHelper}" Margin="0,0,0,4" /><local:NumericStepper Value="{Binding CriticalAlertRepeatSeconds, Mode=TwoWay}" Minimum="10" Maximum="3600" Step="30" Suffix="s" AccessibleName="Critical alert repeat seconds" /></StackPanel>
+                                        <StackPanel Margin="10,0,0,0"><TextBlock Text="Normal alert repeat" Style="{StaticResource SettingsHelper}" Margin="0,0,0,4" /><local:NumericStepper Value="{Binding NormalAlertRepeatSeconds, Mode=TwoWay}" Minimum="30" Maximum="7200" Step="60" Suffix="s" AccessibleName="Normal alert repeat seconds" /></StackPanel>
+                                    </UniformGrid>
+
+                                    <TextBlock Text="Lifecycle &amp; supervisor" FontSize="12.5" FontWeight="SemiBold" Margin="0,4,0,8" />
+                                    <UniformGrid Columns="3">
+                                        <StackPanel Margin="0,0,10,8"><TextBlock Text="Startup init delay" Style="{StaticResource SettingsHelper}" Margin="0,0,0,4" /><local:NumericStepper Value="{Binding StartupInitDelayMs, Mode=TwoWay}" Minimum="100" Maximum="30000" Step="250" Suffix="ms" AccessibleName="Startup init delay ms" /></StackPanel>
+                                        <StackPanel Margin="5,0,5,8"><TextBlock Text="Shutdown restore timeout" Style="{StaticResource SettingsHelper}" Margin="0,0,0,4" /><local:NumericStepper Value="{Binding ShutdownRestoreTimeoutMs, Mode=TwoWay}" Minimum="500" Maximum="30000" Step="500" Suffix="ms" AccessibleName="Shutdown restore timeout ms" /></StackPanel>
+                                        <StackPanel Margin="10,0,0,8"><TextBlock Text="Engine heartbeat" Style="{StaticResource SettingsHelper}" Margin="0,0,0,4" /><local:NumericStepper Value="{Binding EngineHeartbeatSeconds, Mode=TwoWay}" Minimum="5" Maximum="300" Step="5" Suffix="s" AccessibleName="Engine heartbeat seconds" /></StackPanel>
+                                        <StackPanel Margin="0,0,10,0"><TextBlock Text="Agent restart delay" Style="{StaticResource SettingsHelper}" Margin="0,0,0,4" /><local:NumericStepper Value="{Binding AgentRestartDelaySeconds, Mode=TwoWay}" Minimum="1" Maximum="120" Step="1" Suffix="s" AccessibleName="Agent restart delay seconds" /></StackPanel>
+                                        <StackPanel Margin="5,0,5,0"><TextBlock Text="Max restart attempts" Style="{StaticResource SettingsHelper}" Margin="0,0,0,4" /><local:NumericStepper Value="{Binding AgentMaxRestartAttempts, Mode=TwoWay}" Minimum="0" Maximum="10" Step="1" Suffix="x" AccessibleName="Max restart attempts" /></StackPanel>
+                                    </UniformGrid>
+                                </StackPanel>
+                            </Expander>
+
+                            <!-- 6. ABOUT -->
+                            <Border x:Name="AboutSection" Style="{StaticResource SettingsPanel}" Margin="0,14,0,6">
+                                <StackPanel>
+                                    <StackPanel Orientation="Horizontal" Margin="0,0,0,14">
+                                        <Path Data="{StaticResource InfoGeometry}" Stroke="{DynamicResource AccentBrush}" StrokeThickness="1.5" Stretch="Uniform" Width="22" Height="22" Margin="0,0,12,0" />
+                                        <TextBlock Text="About" Style="{StaticResource SettingsSectionTitle}" VerticalAlignment="Center" />
+                                    </StackPanel>
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="180" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel Grid.Column="0">
+                                            <TextBlock Text="ChargePilot" Style="{StaticResource SettingsFieldLabel}" />
+                                            <TextBlock Text="Intelligent Battery Guardian" Style="{StaticResource SettingsHelper}" />
+                                            <TextBlock Text="{Binding PublisherText, StringFormat=Publisher: {0}}" Style="{StaticResource SettingsHelper}" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="1" Margin="18,0,18,0">
+                                            <TextBlock Text="{Binding VersionText, StringFormat=Version {0}}" Style="{StaticResource SettingsFieldLabel}" />
+                                            <TextBlock Text="{Binding SignatureStatus}" Style="{StaticResource SettingsHelper}" />
+                                            <TextBlock Text="{Binding InstallationPath}" Style="{StaticResource SettingsHelper}" TextTrimming="CharacterEllipsis" ToolTip="{Binding InstallationPath}" />
+                                            <TextBlock Text="{Binding UserDataPath}" Style="{StaticResource SettingsHelper}" TextTrimming="CharacterEllipsis" ToolTip="{Binding UserDataPath}" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="2" VerticalAlignment="Center">
+                                            <Button Content="Open installation folder" Style="{StaticResource SecondaryButton}" Click="OpenInstallationFolder_Click" Margin="0,0,0,6" />
+                                            <Button Content="Open data &amp; log folder" Style="{StaticResource SecondaryButton}" Click="OpenDataFolder_Click" Margin="0,0,0,6" />
+                                            <Button Click="CopyVersion_Click" Style="{StaticResource TextButton}">
+                                                <TextBlock>
+                                                    <TextBlock.Style>
+                                                        <Style TargetType="TextBlock">
+                                                            <Setter Property="Text" Value="Copy version information" />
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding CopiedVersionFeedback}" Value="True">
+                                                                    <Setter Property="Text" Value="Copied version info &#x2713;" />
+                                                                    <Setter Property="Foreground" Value="{DynamicResource SuccessBrush}" />
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </TextBlock.Style>
+                                                </TextBlock>
+                                            </Button>
+                                        </StackPanel>
+                                    </Grid>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                    </ScrollViewer>
+                </Grid>
+            </Grid>
+
+            <!-- Sticky Action Footer with Live Dirty-State Indicator -->
+            <Border Grid.Row="1"
+                    Background="{DynamicResource SurfaceBrush}"
+                    BorderBrush="{DynamicResource DividerBrush}"
+                    BorderThickness="0,1,0,0">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="228" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Border Grid.Column="0" Background="{DynamicResource SurfaceAltBrush}" BorderBrush="{DynamicResource DividerBrush}" BorderThickness="0,0,1,0" Padding="18,12">
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Visibility="{Binding HasChanges, Converter={StaticResource BooleanToVisibilityConverter}}">
+                            <Ellipse Width="7" Height="7" Fill="{DynamicResource WarningBrush}" Margin="0,0,7,0" VerticalAlignment="Center" />
+                            <TextBlock Text="Unsaved changes" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource WarningBrush}" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Border>
+                    <Grid Grid.Column="1" Margin="26,12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel VerticalAlignment="Center" Margin="0,0,14,0">
+                            <TextBlock Text="{Binding SaveError}"
+                                       FontSize="11.5"
+                                       Foreground="{DynamicResource DangerBrush}"
+                                       TextWrapping="Wrap"
+                                       Visibility="{Binding HasSaveError, Converter={StaticResource BooleanToVisibilityConverter}}" />
+                            <TextBlock Text="Values are verified by the Agent before saving. Press Ctrl+S to save."
+                                       Style="{StaticResource SettingsHelper}"
+                                       Margin="0"
+                                       Visibility="{Binding HasSaveError, Converter={StaticResource InverseBooleanToVisibilityConverter}}" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                            <Button Content="Cancel" Style="{StaticResource SecondaryButton}" Click="Close_Click" MinWidth="96" Margin="0,0,8,0" />
+                            <Button Content="{Binding SaveButtonLabel}"
+                                    Style="{StaticResource PrimaryButton}"
+                                    Click="Save_Click"
+                                    IsEnabled="{Binding CanSave}"
+                                    MinWidth="138"
+                                    AutomationProperties.Name="Save settings" />
+                        </StackPanel>
+                    </Grid>
+                </Grid>
+            </Border>
+        </Grid>
+    </Border>
+</Window>

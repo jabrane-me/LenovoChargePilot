@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <IsPackable>false</IsPackable>
+    <RootNamespace>ChargePilot.Engine.Tests</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit" />
+    <PackageReference Include="xunit.runner.visualstudio">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\ChargePilot.Client\ChargePilot.Client.csproj" />
+    <ProjectReference Include="..\..\src\ChargePilot.Core\ChargePilot.Core.csproj" />
+    <ProjectReference Include="..\..\src\ChargePilot.Engine\ChargePilot.Engine.csproj" />
+    <ProjectReference Include="..\..\src\ChargePilot.Telemetry\ChargePilot.Telemetry.csproj" />
+  </ItemGroup>
+</Project>

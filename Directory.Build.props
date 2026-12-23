@@ -1,0 +1,27 @@
+<Project>
+  <PropertyGroup>
+    <VersionPrefix>0.3.0</VersionPrefix>
+    <Version>0.3.0</Version>
+    <AssemblyVersion>0.3.0.0</AssemblyVersion>
+    <FileVersion>0.3.0.0</FileVersion>
+    <InformationalVersion>0.3.0</InformationalVersion>
+    <AssemblyTitle>Intelligent Battery Guardian</AssemblyTitle>
+    <Authors>Jabrane Merizak</Authors>
+    <Company>Jabrane Merizak</Company>
+    <Publisher>Jabrane Merizak</Publisher>
+    <Product>ChargePilot</Product>
+    <Description>Intelligent Battery Guardian</Description>
+    <AssemblyDescription>Intelligent Battery Guardian</AssemblyDescription>
+    <Copyright>Copyright &#169; 2026 Jabrane Merizak</Copyright>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <Deterministic>true</Deterministic>
+    <ContinuousIntegrationBuild Condition="'$(CI)' == 'true'">true</ContinuousIntegrationBuild>
+  </PropertyGroup>
+  <ItemGroup>
+    <AssemblyMetadata Include="Publisher" Value="Jabrane Merizak" />
+    <AssemblyMetadata Include="ProductDescription" Value="Intelligent Battery Guardian" />
+  </ItemGroup>
+</Project>

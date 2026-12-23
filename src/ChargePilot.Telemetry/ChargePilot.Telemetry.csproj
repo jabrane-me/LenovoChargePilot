@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <RootNamespace>ChargePilot.Telemetry</RootNamespace>
+    <AssemblyName>ChargePilot.Telemetry</AssemblyName>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\ChargePilot.Core\ChargePilot.Core.csproj" />
+  </ItemGroup>
+</Project>

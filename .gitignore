@@ -1,0 +1,54 @@
+# Build output
+bin/
+obj/
+.vs/
+TestResults/
+
+# IDE/user files
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+.idea/
+.vscode/
+
+# Runtime output
+artifacts/*
+!artifacts/.gitkeep
+dist/
+publish/
+out/
+logs/
+*.log
+*.jsonl
+*.zip
+*.msix
+*.msixbundle
+*.nupkg
+*.snupkg
+
+# Local diagnostics, signing material, and machine-specific files
+local/
+secrets/
+*.dmp
+*.etl
+*.evtx
+*.pfx
+*.p12
+*.cer
+*.snk
+*.key
+*.TMP
+*.tmp
+
+# Do not commit copied Lenovo binaries
+*.dll
+*.exe
+*.sys
+*.pdb
+!reference/**/*.md
+
+# OS
+Thumbs.db
+Desktop.ini
+.DS_Store

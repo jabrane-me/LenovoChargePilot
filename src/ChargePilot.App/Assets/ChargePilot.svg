@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" role="img" aria-labelledby="title">
+  <title id="title">ChargePilot</title>
+  <defs>
+    <linearGradient id="shieldFill" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#2B83F3"/>
+      <stop offset="100%" stop-color="#1458C8"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#shieldFill)" d="M12,1.8 L20.2,5.1 V11.3 C20.2,16.7 16.9,20.3 12,22.2 C7.1,20.3 3.8,16.7 3.8,11.3 V5.1 Z"/>
+  <path fill="none" stroke="#85BCFF" stroke-opacity="0.45" stroke-width="0.65" d="M12,2.55 L19.45,5.58 V11.3 C19.45,16.25 16.45,19.55 12,21.35 C7.55,19.55 4.55,16.25 4.55,11.3 V5.58 Z"/>
+  <path fill="#FFFFFF" d="M13.05,6.4 L8.55,12.55 H11.75 L10.95,17.6 L15.45,11.45 H12.25 Z"/>
+</svg>

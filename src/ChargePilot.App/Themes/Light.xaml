@@ -1,0 +1,50 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <SolidColorBrush x:Key="WindowBrush" Color="#F8FAFC" />
+    <SolidColorBrush x:Key="SurfaceBrush" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="SurfaceAltBrush" Color="#F1F5F9" />
+    <SolidColorBrush x:Key="SurfaceHoverBrush" Color="#E9EFF6" />
+    <SolidColorBrush x:Key="SurfaceRaisedBrush" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="TextBrush" Color="#141D2E" />
+    <SolidColorBrush x:Key="MutedTextBrush" Color="#52647D" />
+    <SolidColorBrush x:Key="FaintTextBrush" Color="#7C8DA4" />
+    <SolidColorBrush x:Key="BorderBrush" Color="#D5DDE8" />
+    <SolidColorBrush x:Key="BorderStrongBrush" Color="#B0BDCE" />
+    <SolidColorBrush x:Key="DividerBrush" Color="#E4EAF1" />
+
+    <SolidColorBrush x:Key="AccentBrush" Color="#1769E8" />
+    <SolidColorBrush x:Key="AccentHoverBrush" Color="#1255C2" />
+    <SolidColorBrush x:Key="AccentSoftBrush" Color="#EAF2FF" />
+    <SolidColorBrush x:Key="AccentLineBrush" Color="#9FC0FA" />
+
+    <SolidColorBrush x:Key="SuccessBrush" Color="#137F48" />
+    <SolidColorBrush x:Key="SuccessSoftBrush" Color="#E6F5EC" />
+
+    <SolidColorBrush x:Key="WarningBrush" Color="#B86200" />
+    <SolidColorBrush x:Key="WarningSoftBrush" Color="#FFF3DE" />
+
+    <SolidColorBrush x:Key="DangerBrush" Color="#C22F3D" />
+    <SolidColorBrush x:Key="DangerHoverBrush" Color="#A32330" />
+    <SolidColorBrush x:Key="DangerSoftBrush" Color="#FDECEF" />
+
+    <SolidColorBrush x:Key="RapidBrush" Color="#007D94" />
+    <SolidColorBrush x:Key="RapidHoverBrush" Color="#00667A" />
+    <SolidColorBrush x:Key="RapidSoftBrush" Color="#E0F5F9" />
+
+    <!-- Guaranteed >=4.5:1 foreground contrast on filled semantic pills -->
+    <SolidColorBrush x:Key="OnAccentPillBrush" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="OnSuccessPillBrush" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="OnWarningPillBrush" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="OnRapidPillBrush" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="OnDangerPillBrush" Color="#FFFFFF" />
+
+    <SolidColorBrush x:Key="ProgressTrackBrush" Color="#DCE3EC" />
+    <SolidColorBrush x:Key="RailFillBrush" Color="#1769E8" />
+    <SolidColorBrush x:Key="FocusBrush" Color="#1769E8" />
+    <SolidColorBrush x:Key="ConnectionBrush" Color="#137F48" />
+    <SolidColorBrush x:Key="ScrollThumbBrush" Color="#B6C3D4" />
+    <SolidColorBrush x:Key="ScrollThumbHoverBrush" Color="#8C9DB5" />
+
+    <CornerRadius x:Key="CardRadius">12</CornerRadius>
+    <CornerRadius x:Key="SmallRadius">7</CornerRadius>
+</ResourceDictionary>

@@ -1,0 +1,100 @@
+<Window x:Class="ChargePilot.App.ToastWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="ChargePilot notification"
+        Icon="/ChargePilot.App;component/Assets/ChargePilot.ico"
+        Width="384"
+        MinHeight="78"
+        SizeToContent="Height"
+        WindowStyle="None"
+        Background="{DynamicResource WindowBrush}"
+        Foreground="{DynamicResource TextBrush}"
+        ShowInTaskbar="False"
+        ShowActivated="False"
+        ResizeMode="NoResize"
+        Topmost="True"
+        UseLayoutRounding="True"
+        SnapsToDevicePixels="True"
+        MouseEnter="Window_MouseEnter"
+        MouseLeave="Window_MouseLeave"
+        AutomationProperties.Name="ChargePilot notification">
+    <WindowChrome.WindowChrome>
+        <WindowChrome CaptionHeight="0" ResizeBorderThickness="0" GlassFrameThickness="0" CornerRadius="0" />
+    </WindowChrome.WindowChrome>
+
+    <Border Background="{DynamicResource WindowBrush}"
+            BorderBrush="{DynamicResource BorderBrush}"
+            BorderThickness="1"
+            Padding="14,12">
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+
+            <Border Grid.Column="0"
+                    Width="36"
+                    Height="36"
+                    CornerRadius="18"
+                    VerticalAlignment="Center"
+                    Margin="0,0,12,0">
+                <Border.Style>
+                    <Style TargetType="Border">
+                        <Setter Property="Background" Value="{DynamicResource AccentSoftBrush}" />
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding ToastTone}" Value="Success"><Setter Property="Background" Value="{DynamicResource SuccessSoftBrush}" /></DataTrigger>
+                            <DataTrigger Binding="{Binding ToastTone}" Value="Rapid"><Setter Property="Background" Value="{DynamicResource RapidSoftBrush}" /></DataTrigger>
+                            <DataTrigger Binding="{Binding ToastTone}" Value="Warning"><Setter Property="Background" Value="{DynamicResource WarningSoftBrush}" /></DataTrigger>
+                            <DataTrigger Binding="{Binding ToastTone}" Value="Danger"><Setter Property="Background" Value="{DynamicResource DangerSoftBrush}" /></DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Border.Style>
+                <Path Data="{Binding IconGeometry}" StrokeThickness="1.7" Fill="Transparent" Stretch="Uniform" Width="17" Height="17">
+                    <Path.Style>
+                        <Style TargetType="Path">
+                            <Setter Property="Stroke" Value="{DynamicResource AccentBrush}" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding ToastTone}" Value="Success"><Setter Property="Stroke" Value="{DynamicResource SuccessBrush}" /></DataTrigger>
+                                <DataTrigger Binding="{Binding ToastTone}" Value="Rapid"><Setter Property="Stroke" Value="{DynamicResource RapidBrush}" /></DataTrigger>
+                                <DataTrigger Binding="{Binding ToastTone}" Value="Warning"><Setter Property="Stroke" Value="{DynamicResource WarningBrush}" /></DataTrigger>
+                                <DataTrigger Binding="{Binding ToastTone}" Value="Danger"><Setter Property="Stroke" Value="{DynamicResource DangerBrush}" /></DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Path.Style>
+                </Path>
+            </Border>
+
+            <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,10,0">
+                <TextBlock Text="{Binding Notification.Title}" FontSize="13.5" FontWeight="SemiBold" TextWrapping="Wrap" />
+                <TextBlock Text="{Binding Notification.Detail}"
+                           FontSize="11.5"
+                           Foreground="{DynamicResource MutedTextBrush}"
+                           TextWrapping="Wrap"
+                           LineHeight="15.5"
+                           Margin="0,3,0,0" />
+            </StackPanel>
+
+            <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                <Button Content="{Binding Notification.ActionLabel}"
+                        Visibility="{Binding ActionVisibility}"
+                        Style="{StaticResource SecondaryButton}"
+                        FontSize="11"
+                        Padding="9,5"
+                        Margin="0,0,6,0"
+                        Click="Action_Click"
+                        AutomationProperties.Name="{Binding Notification.ActionLabel}" />
+                <Button Style="{StaticResource IconButton}"
+                        Width="26"
+                        Height="26"
+                        Padding="5"
+                        VerticalAlignment="Top"
+                        Click="Close_Click"
+                        ToolTip="Dismiss notification"
+                        AutomationProperties.Name="Dismiss notification">
+                    <Path Data="{StaticResource CloseGeometry}" Stroke="{DynamicResource MutedTextBrush}" StrokeThickness="1.35" Stretch="Uniform" />
+                </Button>
+            </StackPanel>
+        </Grid>
+    </Border>
+</Window>

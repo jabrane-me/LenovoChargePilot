@@ -1,0 +1,180 @@
+<Window x:Class="ChargePilot.App.OnboardingWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="How ChargePilot works"
+        Icon="/ChargePilot.App;component/Assets/ChargePilot.ico"
+        Width="780"
+        SizeToContent="Height"
+        WindowStartupLocation="CenterScreen"
+        WindowStyle="None"
+        Background="{DynamicResource WindowBrush}"
+        Foreground="{DynamicResource TextBrush}"
+        ShowInTaskbar="True"
+        ResizeMode="NoResize"
+        UseLayoutRounding="True"
+        SnapsToDevicePixels="True"
+        PreviewKeyDown="Window_PreviewKeyDown"
+        AutomationProperties.Name="How ChargePilot works">
+    <WindowChrome.WindowChrome>
+        <WindowChrome CaptionHeight="0" ResizeBorderThickness="0" GlassFrameThickness="0" CornerRadius="0" />
+    </WindowChrome.WindowChrome>
+
+    <Window.Resources>
+        <Style x:Key="OnboardingCard" TargetType="Border" BasedOn="{StaticResource CardBorder}">
+            <Setter Property="Padding" Value="18" />
+            <Setter Property="CornerRadius" Value="12" />
+            <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
+        </Style>
+        <Style x:Key="StepNumber" TargetType="Border">
+            <Setter Property="Width" Value="24" />
+            <Setter Property="Height" Value="24" />
+            <Setter Property="CornerRadius" Value="12" />
+            <Setter Property="HorizontalAlignment" Value="Left" />
+        </Style>
+    </Window.Resources>
+
+    <Border Background="{DynamicResource WindowBrush}"
+            BorderBrush="{DynamicResource BorderBrush}"
+            BorderThickness="1">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <!-- Header without misleading carousel pagination dots -->
+            <Grid Grid.Row="0" Margin="24,20,16,18" MouseLeftButtonDown="Header_MouseLeftButtonDown">
+                <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                    <TextBlock Text="How ChargePilot works" FontSize="22" FontWeight="SemiBold" TextAlignment="Center" />
+                    <TextBlock Text="Three clear rules keep your battery protected with zero guesswork."
+                               Style="{StaticResource SupportText}"
+                               TextAlignment="Center"
+                               Margin="0,5,0,0" />
+                </StackPanel>
+                <Button Style="{StaticResource IconButton}"
+                        HorizontalAlignment="Right"
+                        VerticalAlignment="Top"
+                        Click="Close_Click"
+                        ToolTip="Close guide (Esc)"
+                        AutomationProperties.Name="Close onboarding">
+                    <Path Data="{StaticResource CloseGeometry}" Stroke="{DynamicResource TextBrush}" StrokeThickness="1.5" Stretch="Uniform" Width="13" Height="13" />
+                </Button>
+            </Grid>
+
+            <!-- Three Distinct Visual Concept Cards -->
+            <Grid Grid.Row="1" Margin="24,0,24,22">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="12" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="12" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+
+                <!-- Card 1: Guardian On (Green Verified Shield) -->
+                <Border Grid.Column="0" Style="{StaticResource OnboardingCard}">
+                    <StackPanel>
+                        <Border Background="{DynamicResource SuccessSoftBrush}" CornerRadius="10" Height="154" Margin="0,0,0,14">
+                            <Grid>
+                                <Ellipse Width="104" Height="104" Stroke="{DynamicResource SuccessBrush}" StrokeThickness="1" Opacity="0.28" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                <Path Data="{StaticResource ShieldGeometry}" Fill="{DynamicResource SuccessBrush}" Stretch="Uniform" Width="70" Height="82" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                <Path Data="{StaticResource CheckGeometry}" Stroke="{DynamicResource OnSuccessPillBrush}" StrokeThickness="4.2" Stretch="Uniform" Width="32" Height="32" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Grid>
+                        </Border>
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <Border Style="{StaticResource StepNumber}" Background="{DynamicResource SuccessBrush}">
+                                <TextBlock Text="1" Foreground="{DynamicResource OnSuccessPillBrush}" FontSize="12" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Border>
+                            <TextBlock Text="Guardian On" FontSize="15.5" FontWeight="SemiBold" VerticalAlignment="Center" Margin="9,0,0,0" />
+                        </StackPanel>
+                        <TextBlock Text="Authorizes bounded, directly verified automatic control through the background Agent."
+                                   Style="{StaticResource SupportText}"
+                                   TextWrapping="Wrap"
+                                   LineHeight="17"
+                                   Margin="0,10,0,0" />
+                    </StackPanel>
+                </Border>
+
+                <!-- Card 2: Conservation Baseline (Distinct Mini Smart-Charge Rail Diagram!) -->
+                <Border Grid.Column="2" Style="{StaticResource OnboardingCard}">
+                    <StackPanel>
+                        <Border Background="{DynamicResource AccentSoftBrush}" CornerRadius="10" Height="154" Margin="0,0,0,14" Padding="18">
+                            <Grid VerticalAlignment="Center">
+                                <StackPanel>
+                                    <Border Background="{DynamicResource AccentBrush}" CornerRadius="10" Padding="8,3" HorizontalAlignment="Right" Margin="0,0,14,8">
+                                        <TextBlock Text="80% Target" FontSize="10.5" FontWeight="SemiBold" Foreground="{DynamicResource OnAccentPillBrush}" />
+                                    </Border>
+                                    <Grid Height="14">
+                                        <Border Height="8" CornerRadius="4" Background="{DynamicResource ProgressTrackBrush}" VerticalAlignment="Center" />
+                                        <Border Height="8" Width="136" HorizontalAlignment="Left" CornerRadius="4" Background="{DynamicResource AccentBrush}" VerticalAlignment="Center" />
+                                        <Ellipse Width="13" Height="13" Fill="{DynamicResource SuccessBrush}" Stroke="{DynamicResource SurfaceBrush}" StrokeThickness="2" HorizontalAlignment="Right" Margin="0,0,26,0" />
+                                    </Grid>
+                                    <Grid Margin="0,10,0,0">
+                                        <TextBlock Text="Boost" FontSize="10" Foreground="{DynamicResource AccentBrush}" FontWeight="SemiBold" HorizontalAlignment="Left" />
+                                        <TextBlock Text="Conservation verified" FontSize="10" Foreground="{DynamicResource SuccessBrush}" FontWeight="SemiBold" HorizontalAlignment="Right" />
+                                    </Grid>
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <Border Style="{StaticResource StepNumber}" Background="{DynamicResource AccentBrush}">
+                                <TextBlock Text="2" Foreground="{DynamicResource OnAccentPillBrush}" FontSize="12" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Border>
+                            <TextBlock Text="Conservation" FontSize="15.5" FontWeight="SemiBold" VerticalAlignment="Center" Margin="9,0,0,0" />
+                        </StackPanel>
+                        <TextBlock Text="The verified protective baseline ChargePilot restores before your target and before sleep or exit."
+                                   Style="{StaticResource SupportText}"
+                                   TextWrapping="Wrap"
+                                   LineHeight="17"
+                                   Margin="0,10,0,0" />
+                    </StackPanel>
+                </Border>
+
+                <!-- Card 3: Guardian Off (Amber Pause Emblem) -->
+                <Border Grid.Column="4" Style="{StaticResource OnboardingCard}">
+                    <StackPanel>
+                        <Border Background="{DynamicResource WarningSoftBrush}" CornerRadius="10" Height="154" Margin="0,0,0,14">
+                            <Grid>
+                                <Ellipse Width="104" Height="104" Stroke="{DynamicResource WarningBrush}" StrokeThickness="1" Opacity="0.3" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                <Path Data="{StaticResource PauseGeometry}" Stroke="{DynamicResource WarningBrush}" StrokeThickness="3.2" Fill="Transparent" Stretch="Uniform" Width="64" Height="64" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Grid>
+                        </Border>
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <Border Style="{StaticResource StepNumber}" Background="{DynamicResource WarningBrush}">
+                                <TextBlock Text="3" Foreground="{DynamicResource OnWarningPillBrush}" FontSize="12" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Border>
+                            <TextBlock Text="Guardian Off" FontSize="15.5" FontWeight="SemiBold" VerticalAlignment="Center" Margin="9,0,0,0" />
+                        </StackPanel>
+                        <TextBlock Text="Monitoring continues in observation-only mode while your current Lenovo mode remains unchanged."
+                                   Style="{StaticResource SupportText}"
+                                   TextWrapping="Wrap"
+                                   LineHeight="17"
+                                   Margin="0,10,0,0" />
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+            <!-- Footer with FIXED "Don't show again" Checkbox -->
+            <Border Grid.Row="2"
+                    Background="{DynamicResource SurfaceBrush}"
+                    BorderBrush="{DynamicResource DividerBrush}"
+                    BorderThickness="0,1,0,0"
+                    Padding="24,14">
+                <Grid>
+                    <CheckBox x:Name="DontShowAgainCheckBox"
+                              Content="Don't show again"
+                              VerticalAlignment="Center"
+                              IsChecked="True"
+                              AutomationProperties.Name="Don't show this guide again" />
+                    <Button Content="Got it"
+                            Style="{StaticResource PrimaryButton}"
+                            HorizontalAlignment="Right"
+                            Click="Done_Click"
+                            MinWidth="124"
+                            AutomationProperties.Name="Finish onboarding" />
+                </Grid>
+            </Border>
+        </Grid>
+    </Border>
+</Window>

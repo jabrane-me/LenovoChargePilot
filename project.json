@@ -1,0 +1,19 @@
+{
+  "name": "Lenovo ChargePilot",
+  "version": "0.3.0",
+  "publisherIdentity": {
+    "publisher": "Jabrane Merizak",
+    "author": "Jabrane Merizak",
+    "company": "Jabrane Merizak",
+    "product": "ChargePilot",
+    "description": "Intelligent Battery Guardian",
+    "copyright": "Copyright © 2026 Jabrane Merizak"
+  },
+  "targetMachine": "Lenovo IdeaPad Gaming 3 15ACH6",
+  "confirmedModes": {
+    "Normal": 0,
+    "Conservation": 1,
+    "Rapid": 2
+  },
+  "stack": "C# .NET 8 x64 WPF + Microsoft.Extensions.Hosting Agent"
+}

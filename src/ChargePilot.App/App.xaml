@@ -1,0 +1,23 @@
+<Application x:Class="ChargePilot.App.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:ChargePilot.App"
+             ShutdownMode="OnExplicitShutdown">
+    <Application.Resources>
+        <ResourceDictionary>
+            <local:BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter" />
+            <local:InverseBooleanToVisibilityConverter x:Key="InverseBooleanToVisibilityConverter" />
+            <local:InverseBooleanConverter x:Key="InverseBooleanConverter" />
+            <local:StringNotEmptyToVisibilityConverter x:Key="StringNotEmptyToVisibilityConverter" />
+            <local:StateIconKindToGeometryConverter x:Key="StateIconKindToGeometryConverter" />
+            <local:AcStateToIconGeometryConverter x:Key="AcStateToIconGeometryConverter" />
+            <local:StartupToneToIconGeometryConverter x:Key="StartupToneToIconGeometryConverter" />
+            <local:ModeToIconGeometryConverter x:Key="ModeToIconGeometryConverter" />
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="/ChargePilot.App;component/Themes/Light.xaml" />
+                <ResourceDictionary Source="/ChargePilot.App;component/Themes/Icons.xaml" />
+                <ResourceDictionary Source="/ChargePilot.App;component/Themes/Controls.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </Application.Resources>
+</Application>
